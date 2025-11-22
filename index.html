@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>WebStudio Mini – Photoshop Web</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Icon font hiện đại (Material Symbols) -->
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0"
+  />
+</head>
+<body>
+  <div id="app">
+    <!-- TOP BAR -->
+    <header class="app-bar">
+      <div class="app-bar-left">
+        <div class="logo">WS</div>
+        <div class="app-title">WebStudio Mini</div>
+      </div>
+
+      <div class="app-bar-center">
+        <button id="btnNewDoc" class="btn">
+          <span class="material-symbols-outlined">note_add</span>
+          <span class="btn-label">Tạo tài liệu</span>
+        </button>
+
+        <label class="btn">
+          <span class="material-symbols-outlined">image</span>
+          <span class="btn-label">Mở ảnh</span>
+          <input id="fileInput" type="file" accept="image/*" hidden />
+        </label>
+
+        <select id="exportFormat" class="select">
+          <option value="png">PNG</option>
+          <option value="jpeg">JPG</option>
+        </select>
+
+        <button id="btnExport" class="btn btn-primary">
+          <span class="material-symbols-outlined">download</span>
+          <span class="btn-label">Xuất ảnh</span>
+        </button>
+      </div>
+
+      <div class="app-bar-right">
+        <!-- Nút đổi nền sáng / tối -->
+        <button
+          id="themeToggle"
+          class="btn btn-icon theme-toggle"
+          type="button"
+          title="Đổi nền sáng / tối"
+          aria-label="Đổi nền sáng / tối"
+        >
+          <span class="theme-toggle-icon">☾</span>
+        </button>
+
+        <span id="docInfo" class="app-info">–</span>
+        <span id="mouseInfo" class="app-info">x: -, y: -</span>
+      </div>
+    </header>
+
+    <div class="main-layout">
+      <!-- LEFT SIDEBAR -->
+      <aside class="sidebar sidebar-left">
+        <div class="tool-group">
+          <div class="tool-group-title">Tools</div>
+          <div class="tool-buttons">
+            <!-- Move -->
+            <button class="tool-btn active" data-tool="move" title="Move (V)">
+              <span class="material-symbols-outlined">open_with</span>
+            </button>
+
+            <!-- Hand -->
+            <button class="tool-btn" data-tool="hand" title="Hand / Pan (H)">
+              <span class="material-symbols-outlined">pan_tool_alt</span>
+            </button>
+
+            <!-- Crop -->
+            <button class="tool-btn" data-tool="crop" title="Crop (C)">
+              <span class="material-symbols-outlined">crop</span>
+            </button>
+
+            <!-- Brush -->
+            <button class="tool-btn" data-tool="brush" title="Brush (B)">
+              <span class="material-symbols-outlined">brush</span>
+            </button>
+
+            <!-- Eraser -->
+            <button class="tool-btn" data-tool="eraser" title="Eraser (E)">
+              <span class="material-symbols-outlined">ink_eraser</span>
+            </button>
+
+            <!-- Text -->
+            <button class="tool-btn" data-tool="text" title="Text (T)">
+              <span class="material-symbols-outlined">title</span>
+            </button>
+
+            <!-- Fill -->
+            <button class="tool-btn" data-tool="fill" title="Fill (G)">
+              <span class="material-symbols-outlined">format_color_fill</span>
+            </button>
+
+            <!-- Color Picker -->
+            <button class="tool-btn" data-tool="picker" title="Color Picker (I)">
+              <span class="material-symbols-outlined">colorize</span>
+            </button>
+
+            <!-- Rectangle -->
+            <button class="tool-btn" data-tool="rect" title="Rectangle (R)">
+              <span class="material-symbols-outlined">crop_16_9</span>
+            </button>
+
+            <!-- Ellipse -->
+            <button class="tool-btn" data-tool="ellipse" title="Ellipse">
+              <span class="material-symbols-outlined">panorama_fish_eye</span>
+            </button>
+
+            <!-- Circle -->
+            <button class="tool-btn" data-tool="circle" title="Circle">
+              <span class="material-symbols-outlined">circle</span>
+            </button>
+
+            <!-- Triangle -->
+            <button class="tool-btn" data-tool="triangle" title="Triangle">
+              <span class="material-symbols-outlined">change_history</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="tool-group">
+          <div class="tool-group-title">Brush</div>
+          <div class="field">
+            <label>Kích thước</label>
+            <input id="brushSize" type="range" min="1" max="100" value="20" />
+          </div>
+          <div class="field">
+            <label>Màu vẽ</label>
+            <input id="colorPrimary" type="color" value="#ffcc00" />
+          </div>
+        </div>
+
+        <div class="tool-group">
+          <div class="tool-group-title">Zoom & Pan</div>
+          <div class="zoom-row">
+            <button id="zoomOut" class="btn">
+              <span class="material-symbols-outlined">remove</span>
+            </button>
+            <span id="zoomLabel" class="zoom-label">100%</span>
+            <button id="zoomIn" class="btn">
+              <span class="material-symbols-outlined">add</span>
+            </button>
+          </div>
+          <button id="btnFit" class="btn btn-small">
+            <span class="material-symbols-outlined">fit_screen</span>
+            <span class="btn-label">Fit to Screen</span>
+          </button>
+        </div>
+
+        <div class="tool-group">
+          <div class="tool-group-title">Layer Transform</div>
+
+          <!-- Scale đều -->
+          <div class="transform-row">
+            <button id="btnScaleDown" class="btn btn-small">
+              <span class="material-symbols-outlined">zoom_out</span>
+              <span class="btn-label">Thu nhỏ</span>
+            </button>
+            <button id="btnScaleUp" class="btn btn-small">
+              <span class="material-symbols-outlined">zoom_in</span>
+              <span class="btn-label">Phóng to</span>
+            </button>
+          </div>
+
+          <!-- Scale theo trục X -->
+          <div class="transform-row" style="margin-top:6px;">
+            <button id="btnScaleXDown" class="btn btn-small">
+              <span class="material-symbols-outlined">width_normal</span>
+              <span class="btn-label">Nén ngang</span>
+            </button>
+            <button id="btnScaleXUp" class="btn btn-small">
+              <span class="material-symbols-outlined">width_wide</span>
+              <span class="btn-label">Giãn ngang</span>
+            </button>
+          </div>
+
+          <!-- Scale theo trục Y -->
+          <div class="transform-row" style="margin-top:6px;">
+            <button id="btnScaleYDown" class="btn btn-small">
+              <span class="material-symbols-outlined rotate-90">width_normal</span>
+              <span class="btn-label">Nén dọc</span>
+            </button>
+            <button id="btnScaleYUp" class="btn btn-small">
+              <span class="material-symbols-outlined rotate-90">width_wide</span>
+              <span class="btn-label">Giãn dọc</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="tool-group">
+          <div class="tool-group-title">History</div>
+          <div class="history-buttons">
+            <button id="btnUndo" class="btn btn-small">
+              <span class="material-symbols-outlined">undo</span>
+              <span class="btn-label">Undo</span>
+            </button>
+            <button id="btnRedo" class="btn btn-small">
+              <span class="material-symbols-outlined">redo</span>
+              <span class="btn-label">Redo</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER CANVAS -->
+      <main class="canvas-area">
+        <div id="canvasWrapper" class="canvas-wrapper">
+          <canvas id="mainCanvas" width="800" height="600"></canvas>
+          <canvas id="previewCanvas"></canvas>
+          <div id="canvasEmptyHint" class="canvas-empty-hint">
+            Bắt đầu bằng cách tạo tài liệu mới<br />
+            hoặc kéo thả một ảnh vào đây.
+          </div>
+
+          <!-- CROP OVERLAY -->
+          <div id="cropOverlay" class="crop-overlay hidden">
+            <div class="crop-rect"></div>
+          </div>
+        </div>
+      </main>
+
+      <!-- RIGHT SIDEBAR -->
+      <aside class="sidebar sidebar-right">
+        <div class="panel">
+          <div class="panel-tabs">
+            <div class="panel-tab active" data-panel="layers">Layers</div>
+            <div class="panel-tab" data-panel="adjustments">Adjust</div>
+          </div>
+
+          <!-- LAYERS PANEL -->
+          <div class="panel-body" data-panel-body="layers">
+            <div class="panel-section-header">
+              <span>Layers</span>
+              <div class="layer-actions">
+                <button
+                  id="btnAddEmptyLayer"
+                  class="btn btn-icon"
+                  title="New empty layer"
+                >
+                  <span class="material-symbols-outlined">add</span>
+                </button>
+                <button
+                  id="btnDuplicateLayer"
+                  class="btn btn-icon"
+                  title="Duplicate layer"
+                >
+                  <span class="material-symbols-outlined">content_copy</span>
+                </button>
+                <button
+                  id="btnDeleteLayer"
+                  class="btn btn-icon"
+                  title="Delete layer"
+                >
+                  <span class="material-symbols-outlined">delete</span>
+                </button>
+                <button
+                  id="btnLayerUp"
+                  class="btn btn-icon"
+                  title="Layer lên trên"
+                >
+                  <span class="material-symbols-outlined">keyboard_arrow_up</span>
+                </button>
+                <button
+                  id="btnLayerDown"
+                  class="btn btn-icon"
+                  title="Layer xuống dưới"
+                >
+                  <span class="material-symbols-outlined">keyboard_arrow_down</span>
+                </button>
+              </div>
+            </div>
+            <ul id="layerList" class="layer-list"></ul>
+
+            <!-- TEXT & SHAPE SETTINGS -->
+            <div class="panel-section" style="margin-top:8px;">
+              <div class="panel-section-header">
+                <span>Text & Shape</span>
+              </div>
+              <div class="field">
+                <label>Nội dung chữ</label>
+                <input
+                  id="textInput"
+                  type="text"
+                  placeholder="Nhập chữ rồi chọn T, click lên canvas..."
+                />
+              </div>
+              <div class="field">
+                <label>Kích thước chữ (px)</label>
+                <input id="textSize" type="number" min="8" max="200" value="24" />
+              </div>
+              <button
+                id="btnApplyText"
+                class="btn btn-small"
+                style="margin-top:4px;"
+              >
+                Áp dụng cho layer Text
+              </button>
+              <p class="panel-hint">
+                Chọn công cụ <b>T</b> để tạo Text layer mới.<br />
+                Chọn layer Text → chỉnh nội dung, size, màu → bấm "Áp dụng".
+              </p>
+            </div>
+          </div>
+
+          <!-- ADJUSTMENTS PANEL -->
+          <div class="panel-body hidden" data-panel-body="adjustments">
+            <div class="panel-section">
+              <div class="panel-section-header">
+                <span>Làm mờ & Màu sắc</span>
+              </div>
+              <div class="field">
+                <label>Làm mờ (Blur)</label>
+                <input id="blurSlider" type="range" min="0" max="20" value="0" />
+              </div>
+              <div class="field">
+                <label>Chuyển đen trắng (Grayscale)</label>
+                <input
+                  id="grayscaleSlider"
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="0"
+                />
+              </div>
+            </div>
+
+            <div class="panel-section">
+              <div class="panel-section-header">
+                <span>Brightness / Contrast</span>
+              </div>
+              <div class="field">
+                <label>Độ sáng (Brightness)</label>
+                <input
+                  id="brightnessSlider"
+                  type="range"
+                  min="-100"
+                  max="100"
+                  value="0"
+                />
+              </div>
+              <div class="field">
+                <label>Độ tương phản (Contrast)</label>
+                <input
+                  id="contrastSlider"
+                  type="range"
+                  min="-100"
+                  max="100"
+                  value="0"
+                />
+              </div>
+              <button id="btnResetAdjust" class="btn btn-small">
+                <span class="material-symbols-outlined">restart_alt</span>
+                <span class="btn-label">Reset</span>
+              </button>
+            </div>
+
+            <div class="panel-section">
+              <div class="panel-section-header">
+                <span>Lật & Xoay (Flip / Rotate)</span>
+              </div>
+              <div class="transform-row">
+                <button id="btnFlipH" class="btn btn-small">
+                  <span class="material-symbols-outlined">flip</span>
+                  <span class="btn-label">Lật ngang</span>
+                </button>
+                <button id="btnFlipV" class="btn btn-small">
+                  <span class="material-symbols-outlined rotate-90">flip</span>
+                  <span class="btn-label">Lật dọc</span>
+                </button>
+              </div>
+              <div class="transform-row" style="margin-top:6px;">
+                <button id="btnRotateLeft" class="btn btn-small">
+                  <span class="material-symbols-outlined">rotate_90_degrees_ccw</span>
+                  <span class="btn-label">Xoay trái 90°</span>
+                </button>
+                <button id="btnRotateRight" class="btn btn-small">
+                  <span class="material-symbols-outlined">rotate_90_degrees_cw</span>
+                  <span class="btn-label">Xoay phải 90°</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="panel-section">
+              <div class="panel-section-header">
+                <span>Cắt ảnh (Crop)</span>
+              </div>
+              <button id="btnCropAdjust" class="btn btn-small">
+                <span class="material-symbols-outlined">crop</span>
+                <span class="btn-label">Bật công cụ Crop</span>
+              </button>
+              <p class="panel-hint">
+                Nhấn nút, sau đó kéo chọn vùng trên canvas để cắt.
+              </p>
+            </div>
+
+            <div class="panel-section">
+              <div class="panel-section-header">
+                <span>Công cụ AI (Background / Segmentation)</span>
+              </div>
+              <div class="transform-row">
+                <button id="btnRemoveBgAI" class="btn btn-small btn-primary">
+                  <span class="material-symbols-outlined">auto_fix_high</span>
+                  <span class="btn-label">Xóa nền (AI)</span>
+                </button>
+              </div>
+              <p class="panel-hint">
+                Chọn một layer ảnh, sau đó bấm "Xóa nền (AI)".<br />
+                Ảnh sẽ được gửi lên server AI và trả về phiên bản đã xử lý.
+              </p>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
